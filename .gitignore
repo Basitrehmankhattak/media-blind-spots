@@ -225,4 +225,4 @@ __marimo__/
 dbt_project/target/
 dbt_project/logs/
 
-data/
+/data/
