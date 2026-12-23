@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-23T03:49:06+00:00",
+  "generated_at": "2026-12-23T03:55:24+00:00",
   "news_from": "2026-12-15",
   "news_to": "2026-12-22",
   "countries": 46
@@ -384,19 +384,6 @@
    "confidence": "high"
   },
   {
-   "iso3": "SLV",
-   "country_name": "El Salvador",
-   "label": "proportional",
-   "gap_score": 0.29,
-   "severity_share_pct": 0.19,
-   "attention_share_pct": 0.23,
-   "people_in_need": 818660,
-   "displaced": 176471,
-   "conflict_deaths_12m": 9,
-   "articles": 2192,
-   "confidence": "high"
-  },
-  {
    "iso3": "GIN",
    "country_name": "Guinea",
    "label": "proportional",
@@ -408,6 +395,19 @@
    "conflict_deaths_12m": 9,
    "articles": 719,
    "confidence": "medium"
+  },
+  {
+   "iso3": "SLV",
+   "country_name": "El Salvador",
+   "label": "proportional",
+   "gap_score": 0.29,
+   "severity_share_pct": 0.19,
+   "attention_share_pct": 0.23,
+   "people_in_need": 818660,
+   "displaced": 176471,
+   "conflict_deaths_12m": 9,
+   "articles": 2192,
+   "confidence": "high"
   },
   {
    "iso3": "LBN",
