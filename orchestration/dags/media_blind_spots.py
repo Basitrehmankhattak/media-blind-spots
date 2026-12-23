@@ -15,6 +15,13 @@ DBT_BUILD = (
     f"cd {PROJECT}/dbt_project && "
     f"DBT_ENGINE_MANAGE_STATE=false {PROJECT}/.venv/bin/dbt build"
 )
+# Export the final table to the public website and push it (only if the data changed)
+PUBLISH = (
+    f"cd {PROJECT} && {PY} publish/export_site_data.py && "
+    "git add docs/data/blind_spots.json && "
+    "(git diff --cached --quiet || "
+    "(git commit -m 'Automated data refresh {{ ds }}' && git push))"
+)
 # GDELT for "yesterday": the run on 23 Dec processes 22 Dec (a complete day)
 DAY = "{{ macros.ds_add(ds, -1) }}"
 
@@ -43,7 +50,9 @@ with DAG(
     )
     dbt_build = BashOperator(task_id="dbt_build", bash_command=DBT_BUILD)
 
-    gdelt_download >> gdelt_load >> dbt_build
+    publish_site = BashOperator(task_id="publish_site", bash_command=PUBLISH)
+
+    gdelt_download >> gdelt_load >> dbt_build >> publish_site
 
 with DAG(
     dag_id="media_blind_spots_weekly_hapi",
