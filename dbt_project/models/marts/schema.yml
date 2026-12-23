@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: mart_attention_by_country
+    columns:
+      - name: iso3
+        data_tests: [unique, not_null]
+
+  - name: mart_severity_by_country
+    columns:
+      - name: iso3
+        data_tests: [unique, not_null]
+
+  - name: mart_blind_spots
+    columns:
+      - name: iso3
+        data_tests: [unique, not_null]
+      - name: severity_share_pct
+        data_tests: [not_null]
+      - name: label
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['blind spot', 'proportional', 'high attention']

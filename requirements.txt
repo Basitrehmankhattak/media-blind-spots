@@ -1,3 +1,7 @@
 requests==2.34.2
 python-dotenv==1.2.4
 snowflake-connector-python==5.4.0
+dbt-snowflake==1.12.6
+dbt-core==1.12.8
+streamlit==1.69.0
+plotly==7.2.0

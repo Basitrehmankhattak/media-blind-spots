@@ -1,0 +1,24 @@
+name: media_blind_spots
+version: "1.0.0"
+profile: media_blind_spots
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+seeds:
+  media_blind_spots:
+    +schema: RAW
+
+models:
+  media_blind_spots:
+    staging:
+      +schema: STAGE
+      +materialized: view
+    marts:
+      +schema: MART
+      +materialized: table
+
+flags:
+  manage_state: false

@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_gdelt__events
+    columns:
+      - name: global_event_id
+        data_tests: [unique, not_null]
+  - name: stg_hapi__people_in_need
+    columns:
+      - name: iso3
+        data_tests: [unique, not_null]
+  - name: stg_hapi__idps
+    columns:
+      - name: iso3
+        data_tests: [unique, not_null]
+  - name: stg_hapi__refugees
+    columns:
+      - name: iso3
+        data_tests: [unique, not_null]
+  - name: stg_hapi__conflict
+    columns:
+      - name: iso3
+        data_tests: [unique, not_null]
