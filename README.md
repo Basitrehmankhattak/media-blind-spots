@@ -2,6 +2,8 @@
 
 **Which humanitarian crises get far less news coverage than their severity deserves?**
 
+🔗 **Live site: https://basitrehmankhattak.github.io/media-blind-spots/**
+
 A daily data pipeline that compares **global media attention** (GDELT, ~100k news events per day)
 with **crisis severity** (UN OCHA HDX HAPI: people in need, displaced people, conflict deaths)
 and flags the **blind spots**: crises that are severe but ignored.
@@ -28,6 +30,7 @@ UN HDX HAPI API (4 endpoints) ──┘    (files on disk)    (stage + COPY)   (
 | **MART** (dbt tables) | Attention share, severity share, gap score, label, confidence |
 | **Tests** | 19 dbt data tests (unique, not_null, accepted_values) run on every build |
 | **Dashboard** (`dashboard/`) | Streamlit + Plotly: world map, top blind spots, full table |
+| **Public site** (`docs/`) | Static page on GitHub Pages; `publish/export_site_data.py` exports the mart to JSON, refreshed by Airflow (`publish_site` task) |
 
 **Stack:** Python · Snowflake · dbt · Airflow · Streamlit · Plotly · Git.
 
@@ -69,7 +72,7 @@ Snowflake setup scripts: coming soon in `snowflake/`.
 ## Roadmap
 - [x] Airflow DAGs (daily GDELT, weekly HAPI)
 - [ ] Run Airflow on an always-on server (currently local)
-- [ ] Public deployment
+- [x] Public website (GitHub Pages)
 - [ ] AI layer: relevance classification and human-reviewed summaries (never generating numbers)
 - [ ] Trends over time (daily snapshots)
 
