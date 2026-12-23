@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Blind Spots: which crises does the world ignore?</title>
+<meta name="description" content="Daily comparison of global news attention (GDELT) with humanitarian crisis severity (UN OCHA HDX HAPI).">
+<style>
+  :root {
+    --surface: #191919;
+    --surface-2: #222222;
+    --border: #333333;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --severity: #e76624;   /* categorical slot 2 (dark) */
+    --attention: #338ced;  /* categorical slot 1 (dark) */
+    --under: #eb6263;      /* diverging pole: under-covered */
+    --over: #338ced;       /* diverging pole: over-covered */
+    --mid: #383838;        /* diverging neutral midpoint */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0 0 10px; }
+  h2 { font-size: 22px; margin: 48px 0 6px; }
+  p.lead { font-size: 19px; color: var(--text); margin: 0 0 6px; max-width: 760px; }
+  .muted { color: var(--text-2); font-size: 14px; }
+  a { color: var(--attention); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 28px 0 8px; }
+  .tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .tile .k { color: var(--text-2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  .tile .v { font-size: 34px; font-weight: 650; line-height: 1.2; margin-top: 4px; }
+  .tile .s { color: var(--text-2); font-size: 14px; }
+  .chart { width: 100%; }
+  #map { height: 520px; }
+  #bars { height: 560px; }
+  .legend-row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); margin-top: 4px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  .grad { display: inline-block; width: 160px; height: 10px; border-radius: 3px; vertical-align: 0;
+          background: linear-gradient(90deg, var(--under), var(--mid), var(--over)); margin: 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { color: var(--text-2); font-weight: 600; cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--surface); }
+  th:hover { color: var(--text); }
+  .table-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); }
+  .chip.blind { border-color: var(--under); }
+  .chip.high { border-color: var(--over); }
+  .method li { margin-bottom: 6px; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--border); }
+  @media (max-width: 640px) { #map { height: 340px; } #bars { height: 520px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>🌍 Media Blind Spots</h1>
+  <p class="lead">Which humanitarian crises get far less news coverage than their severity deserves?</p>
+  <p class="muted" id="sub">Loading data…</p>
+
+  <section class="tiles" id="tiles" aria-label="Key numbers"></section>
+
+  <h2>Attention gap by country</h2>
+  <p class="muted">Gap score = log2(share of news attention ÷ share of crisis severity). Below −2 means at least 4× less coverage than the crisis's share of severity.</p>
+  <div class="legend-row" aria-hidden="true">
+    <span>Under-covered</span><span class="grad"></span><span>Over-covered</span>
+    <span><span class="sw" style="background:#2a2a2a;border:1px solid #444"></span>Not analysed</span>
+  </div>
+  <div id="map" class="chart" role="img" aria-label="World map of attention gap scores"></div>
+
+  <h2>The most ignored crises</h2>
+  <p class="muted">The 12 countries with the lowest gap score: their share of global crisis severity compared with their share of news attention.</p>
+  <div class="legend-row">
+    <span><span class="sw" style="background:var(--severity)"></span>Share of crisis severity (%)</span>
+    <span><span class="sw" style="background:var(--attention)"></span>Share of news attention (%)</span>
+  </div>
+  <div id="bars" class="chart" role="img" aria-label="Bar chart of severity share versus attention share"></div>
+
+  <h2>All countries</h2>
+  <p class="muted">Click a column to sort. Confidence = how many of the 3 severity sources have data.</p>
+  <div class="table-wrap"><table id="tbl"></table></div>
+
+  <h2>Methodology (v1)</h2>
+  <ul class="method">
+    <li><b>Severity share</b>: average of the country's share of people in need, displaced people (IDPs + refugees from the country) and conflict deaths over 12 months, among crisis countries.</li>
+    <li><b>Attention share</b>: the country's share of news articles in GDELT among the same countries.</li>
+    <li><b>Scope</b>: countries with at least 100,000 people in need or displaced.</li>
+    <li><b>Numbers come only from source data.</b> Nothing on this page is generated by AI.</li>
+    <li><b>Limits</b>: GDELT is mostly English-language and counts events, not readers. HAPI severity figures come from the latest published UN plans and differ in date by source.</li>
+  </ul>
+
+  <footer class="muted">
+    Data: <a href="https://www.gdeltproject.org/">GDELT Project</a> ·
+    <a href="https://hapi.humdata.org/">HDX HAPI</a> by UN OCHA (OCHA, IOM DTM, UNHCR, ACLED).
+    Pipeline: Python → Snowflake → dbt → Airflow. Code:
+    <a href="https://github.com/Basitrehmankhattak/media-blind-spots">GitHub</a>.
+    <span id="gen"></span>
+  </footer>
+</main>
+
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = v => v === null || v === undefined ? "–" : Number(v).toLocaleString("en-US");
+const pct = v => v === null || v === undefined ? "–" : Number(v).toFixed(2) + "%";
+const times = g => Math.pow(2, -g);
+const PLOT_CFG = { displayModeBar: false, responsive: true };
+const BASE_LAYOUT = {
+  paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+  font: { color: "#efefef", family: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 13 },
+  hoverlabel: { bgcolor: "#2a2a2a", bordercolor: "#444", font: { color: "#efefef" } },
+  margin: { l: 0, r: 0, t: 0, b: 0 },
+};
+
+// load Plotly from the jsDelivr CDN, then the data exported from Snowflake
+const plotlyJs = document.createElement("script");
+plotlyJs.src = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.4.0/plotly.min.js";
+plotlyJs.onload = () => fetch("data/blind_spots.json").then(r => r.json()).then(({ meta, countries }) => {
+  const rows = countries;
+  document.getElementById("sub").textContent =
+    `News attention: GDELT, ${meta.news_from} to ${meta.news_to}. Severity: UN OCHA HDX HAPI (latest published figures).`;
+  document.getElementById("gen").textContent = ` Data refreshed ${meta.generated_at.slice(0, 10)}.`;
+
+  // ---- tiles
+  const blind = rows.filter(r => r.label === "blind spot");
+  const worst = rows.reduce((a, b) => (a.gap_score < b.gap_score ? a : b));
+  const topSev = rows.reduce((a, b) => (a.severity_share_pct > b.severity_share_pct ? a : b));
+  document.getElementById("tiles").innerHTML = `
+    <div class="tile"><div class="k">Crisis countries analysed</div><div class="v">${rows.length}</div></div>
+    <div class="tile"><div class="k">Blind spots</div><div class="v">${blind.length}</div><div class="s">≥ 4× under-covered</div></div>
+    <div class="tile"><div class="k">Most ignored</div><div class="v">${worst.country_name}</div>
+      <div class="s">~${Math.round(times(worst.gap_score))}× less coverage than its severity share</div></div>
+    <div class="tile"><div class="k">Most severe crisis</div><div class="v">${topSev.country_name}</div>
+      <div class="s">${topSev.severity_share_pct.toFixed(1)}% of severity, ${topSev.attention_share_pct.toFixed(1)}% of attention</div></div>`;
+
+  // ---- map
+  const hover = rows.map(r =>
+    `<b>${r.country_name}</b><br>${r.label} (gap ${r.gap_score.toFixed(2)})` +
+    `<br>Severity share: ${pct(r.severity_share_pct)}<br>Attention share: ${pct(r.attention_share_pct)}` +
+    `<br>People in need: ${fmt(r.people_in_need)}<br>Displaced: ${fmt(r.displaced)}` +
+    `<br>Conflict deaths (12 m): ${fmt(r.conflict_deaths_12m)}<br>Confidence: ${r.confidence}`);
+  Plotly.newPlot("map", [{
+    type: "choropleth", locationmode: "ISO-3",
+    locations: rows.map(r => r.iso3), z: rows.map(r => Math.max(-6, Math.min(6, r.gap_score))),
+    text: hover, hovertemplate: "%{text}<extra></extra>",
+    zmin: -6, zmax: 6, zmid: 0, showscale: false,
+    colorscale: [[0, css("--under")], [0.5, css("--mid")], [1, css("--over")]],
+    marker: { line: { color: "#191919", width: 0.6 } },
+  }], {
+    ...BASE_LAYOUT,
+    geo: { projection: { type: "natural earth" }, bgcolor: "rgba(0,0,0,0)", showframe: false,
+           showcoastlines: false, showland: true, landcolor: "#2a2a2a", showcountries: true,
+           countrycolor: "#191919", lataxis: { range: [-58, 85] } },
+  }, PLOT_CFG);
+
+  // ---- bars: top 12 most under-covered
+  const top = rows.slice().sort((a, b) => a.gap_score - b.gap_score).slice(0, 12).reverse();
+  const names = top.map(r => r.country_name);
+  const barCommon = { type: "bar", orientation: "h", y: names, textposition: "outside",
+                      cliponaxis: false, textfont: { color: "#efefef", size: 12 } };
+  Plotly.newPlot("bars", [
+    { ...barCommon, name: "Share of crisis severity (%)", x: top.map(r => r.severity_share_pct),
+      text: top.map(r => r.severity_share_pct.toFixed(1) + "%"), marker: { color: css("--severity") },
+      hovertemplate: "<b>%{y}</b><br>Severity share: %{x:.2f}%<extra></extra>" },
+    { ...barCommon, name: "Share of news attention (%)", x: top.map(r => r.attention_share_pct),
+      text: top.map(r => r.attention_share_pct.toFixed(2) + "%"), marker: { color: css("--attention") },
+      hovertemplate: "<b>%{y}</b><br>Attention share: %{x:.2f}%<extra></extra>" },
+  ], {
+    ...BASE_LAYOUT, barmode: "group", bargap: 0.35, bargroupgap: 0.12, showlegend: false,
+    margin: { l: 150, r: 60, t: 10, b: 40 },
+    xaxis: { ticksuffix: "%", gridcolor: "#2e2e2e", zeroline: false, color: "#9c9c9c" },
+    yaxis: { color: "#efefef", automargin: true },
+  }, PLOT_CFG);
+
+  // ---- table
+  const cols = [
+    ["country_name", "Country", r => r.country_name],
+    ["label", "Label", r => `<span class="chip ${r.label === "blind spot" ? "blind" : r.label === "high attention" ? "high" : ""}">${r.label}</span>`],
+    ["gap_score", "Gap", r => r.gap_score.toFixed(2)],
+    ["severity_share_pct", "Severity %", r => pct(r.severity_share_pct)],
+    ["attention_share_pct", "Attention %", r => pct(r.attention_share_pct)],
+    ["people_in_need", "People in need", r => fmt(r.people_in_need)],
+    ["displaced", "Displaced", r => fmt(r.displaced)],
+    ["conflict_deaths_12m", "Conflict deaths 12m", r => fmt(r.conflict_deaths_12m)],
+    ["articles", "Articles", r => fmt(r.articles)],
+    ["confidence", "Confidence", r => r.confidence],
+  ];
+  let sortKey = "gap_score", asc = true;
+  const tbl = document.getElementById("tbl");
+  function render() {
+    const data = rows.slice().sort((a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      if (x === null) return 1; if (y === null) return -1;
+      return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1);
+    });
+    tbl.innerHTML = "<thead><tr>" + cols.map(([k, h]) =>
+      `<th data-k="${k}">${h}${k === sortKey ? (asc ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+      data.map(r => "<tr>" + cols.map(([, , f]) => `<td>${f(r)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+    tbl.querySelectorAll("th").forEach(th => th.onclick = () => {
+      const k = th.dataset.k; asc = k === sortKey ? !asc : true; sortKey = k; render();
+    });
+  }
+  render();
+}).catch(err => {
+  document.getElementById("sub").textContent = "Could not load data: " + err;
+});
+document.head.appendChild(plotlyJs);
+</script>
+</body>
+</html>
