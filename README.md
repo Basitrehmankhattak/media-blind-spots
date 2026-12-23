@@ -29,7 +29,17 @@ UN HDX HAPI API (4 endpoints) ──┘    (files on disk)    (stage + COPY)   (
 | **Tests** | 19 dbt data tests (unique, not_null, accepted_values) run on every build |
 | **Dashboard** (`dashboard/`) | Streamlit + Plotly: world map, top blind spots, full table |
 
-**Stack:** Python · Snowflake · dbt · Streamlit · Plotly · Git. Next: Airflow orchestration.
+**Stack:** Python · Snowflake · dbt · Airflow · Streamlit · Plotly · Git.
+
+## Orchestration (Airflow 3)
+Two DAGs in `orchestration/dags/`, each task calls the same idempotent scripts:
+- `media_blind_spots_daily` (06:00 UTC): GDELT download → load to Snowflake → `dbt build`
+- `media_blind_spots_weekly_hapi` (Mondays): HAPI download → load to Snowflake → `dbt build`
+
+Retries (2 × 10 min) on every task; re-running a day is safe (existing files and loaded files are skipped).
+
+![Airflow](docs/airflow.png)
+
 
 ## Methodology (v1)
 - **Severity share**: average of the country's share of people in need, displaced people (IDPs + refugees from the country) and conflict deaths (12 months), among crisis countries.
@@ -50,11 +60,15 @@ python ingestion/gdelt_events.py 2026-12-22 && python ingestion/load_to_snowflak
 python ingestion/hapi.py && python ingestion/load_hapi_to_snowflake.py
 cd dbt_project && dbt build && cd ..
 streamlit run dashboard/app.py
+
+# orchestration (separate venv with apache-airflow 3.4.1)
+source orchestration/env.sh && airflow standalone
 ```
 Snowflake setup scripts: coming soon in `snowflake/`.
 
 ## Roadmap
-- [ ] Airflow DAG for daily runs
+- [x] Airflow DAGs (daily GDELT, weekly HAPI)
+- [ ] Run Airflow on an always-on server (currently local)
 - [ ] Public deployment
 - [ ] AI layer: relevance classification and human-reviewed summaries (never generating numbers)
 - [ ] Trends over time (daily snapshots)
